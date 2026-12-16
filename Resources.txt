@@ -1,0 +1,13 @@
+Robotics Project:
+
+Useful Literature:
+https://lerobot-robot-learning-tutorial.hf.space/?utm_source=chatgpt.com
+
+ML course Andrew Ng:
+https://www.coursera.org/specializations/machine-learning-introduction?utm_source=chatgpt.com
+
+Mujoco Interactive course:
+https://colab.research.google.com/github/google-deepmind/mujoco/blob/main/python/tutorial.ipynb?utm_source=chatgpt.com
+
+Source Code Explore:
+https://github.com/robot-agent-exploration/rax?utm_source=chatgpt.com

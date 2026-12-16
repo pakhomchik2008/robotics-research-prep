@@ -1,0 +1,178 @@
+Vocabulary:
+consequential - important
+model-based control - controlling robot using maths models
+perception - feeling of smth(how robot understands its surrounding)
+monolithic pipeline - the only one system of robot processing 
+feature extraction - extraction of new things
+locomotion - robot ability to move around
+rigid-body dynamics - динамика твердого тела, rigid - твердый
+data driven approach - Learning behaviour from data
+Embracing - Принятие, внедрение
+Explicit - Явный
+Sparking interest - Вызывая интерес
+
+
+
+Robotics is a very multidisciplinary field, since its inception in the 1960s.However robots have still not fully integrated into the humans world. Numerous disciplines have shown an immense promise in tackling the chanllanges of creating autonomous robotic systems.
+
+Reserach Question. Can Machine Learning play an important role in the development of autonomous robots?
+
+" a jack of all trades is a master of none, but oftentimes better than a master of one."
+
+Since 1950s the firld of robotoics become extremely popular to study because robots can replace humans tiring and dangeros manual tasks.Latly advancements in Machine Learning (ML) have sparked the development of a new class of methods used tot tackle robotics problems, requiring more computation and data rather that human expertise.
+
+Modern robotics is shifting from traditional model-based control towards machine learning. Robot learning enables end-to-end perception-to-action systems, multimodal data processing, and reduced dependence on accurate mathematical models. This approach is particularly promising because modelling complex robot-environment interactions is challenging, especially in manipulation, locomotion, and whole-body control.
+
+Images,text, videos are important in terms of ML in robotics
+
+--- lerobot ---
+
+Datasets are organised in 3 components:
+- Tabular data: Low dimensional data which is offloaded, require limited memory consumption
+- Visual data: MP4 files, to handle large volumes of camera data
+- Metadata: collection of JSON files , counterpart of tabular and visual data
+
+Data is merged from different episodes. Example of structure for some Dtaset:
+
+meta/stats.json: This file stores statistics (mean, std, min, max) for each feature across th dataset, used for data normalization, accessible externally via dataset.meta.stats.
+
+meta/tasks.jsonl: This file contains the mapping from natural language task descriptions to integer task indices, which are useful for task-conditioned policy training.
+
+meta/episodes/* This directory contains metadata about each individual episode, such as its length, the corresponding task, and pointers to where its data is stored in the dataset’s files. For scalability, this information is stored in files rather than a single large JSON file.
+
+data/*: Contains the core frame-by-frame tabular data, using parquet files to allow for fast, memory-mapped access.  Data from multiple episodes are concatenated into larger files. Files are organized into chunked subdirectories to keep the size of directories manageable. A single file typically contains data for more than one single episode.
+
+videos/*: Contains the MP4 video files for all visual observation streams. Similar to the data/ directory, the video footage from multiple episodes is concatenated into single MP4 files. This strategy significantly reduces the number of files in the dataset, which is more efficient for modern filesystems.
+
+Explicit: мы сами задаём математическую зависимость.
+Implicit: модель самостоятельно изучает зависимость на основе данных.
+
+Types of robotic motion:
+Manipulation - Changing something in the environment.
+Locomorion - Changing the robot's position in the environment.
+Mobile Manipulation - Combining locomotion and manipulation.
+
+A degree of freedom is an independent variable needed to describe a system's configuration.
+
+
+	Generalisation				Performing tasks in unfamiliar situations
+	Robustness 				Continuing to work despite disturbances
+	Uncertainty					Having incomplete or inaccurate information
+	Contact modelling 			Describing physical interactions between objects
+	Sim-to-real gap				Differences between simulation and reality
+	Sample efficiency 			Learning effectively with limited experience
+
+1. Why might classical robotics struggle to develop a robot capable of manipulating thousands of different objects?
+Because to manipulate 100s of different objects, the robot has to be trained, for it to be trained there should be ML and RL, things that classical robots dont have
+
+2. Why shouldn't we completely abandon classical robotics in favour of machine learning?
+Classical robot may be cheaper in production and can do just regular things, ML is more expensive but can handle more complex task, but their amount is much less
+
+Kinematics
+
+Kinematics  is the study of motion without considering the forces that cause it.
+
+kinematics answers two fundamental questions:
+- If I know the angles of the robot's joints, where is its gripper? — Forward Kinematics (FK).
+- If I know where I want the gripper to be, what angles should the joints have? — Inverse Kinematics (IK).
+
+Configuration describes the joint angles
+Position describes where the end-effector is located.
+
+Formulas:
+1 edge, 2 joints:
+x = Lcos0
+y = Lsin0
+
+1 edge, 3 joints:
+x = L1cos01 + L2 cos(01 + 02)
+y = L1sin01 + L2sin(01 + 02)
+
+Configuration space (C-space)
+All possible combinations of joint angles.
+
+Workspace
+All positions the end-effector can reach.
+
+	Kinematics					Кинематика
+	Planar manipulator			Плоский манипулятор
+	Configuration				Конфигурация
+	Reference frame			Система отсчёта
+	Displacement				Перемещение
+	Orientation					Ориентация
+	Relative					Относительный
+	Feasible					Допустимый / осуществимый
+	Constraint					Ограничение
+	Reachable					Достижимый
+	Spatial algebra				Пространственная алгебра
+	Mapping					Отображение
+
+Inverse kinematics - we know the position but dont know the coordinats
+Inverse Kinematics can have:
+- One solution — one possible configuration.
+- Multiple solutions — several configurations reaching the same target.
+- No solution — the target is physically unreachable.
+
+The choice depends on obstacles, joint limits, energy consumption and the requirements of the task.
+
+3. Mathematics behind Inverse Kinematics:
+
+A. Pythagorean theorem 
+d = math.hypot(x, y) - x and y values are already given
+
+B. Law of Cosines
+02 = arccos(x^2 + y^2 - L1^2 - L2^2 / 2L1L2)
+
+C. Finding the first angle
+01 = atan2(y,x) - atan2(L2sin02, L1+L2 cos02)
+
+Reachibility 
+Maximum reach: dmax = L1+L2
+Minimum reach is: dmin = | L1-L2 | 
+
+--------------------------------------------------------------------
+Motion Planning and Constraints
+
+Motion Planning is the process of finding a feasible, collision-free movement from an initial robot configuration to a target configuration.
+
+
+Path				Where the robot moves	
+					Geometric describtion
+					No timing information
+
+
+Trajectory			Where and when the robot moves
+					Time-dependent description
+					Includes timing and therefore determines velocity
+
+Robot Constraints
+
+Joint limits ----> Physical restrictions on how far a joint can rotate.
+Collision constraints ----> The robot must not intersect onsrtacles or collide with its own body
+Velocity constraints ----> Motors cannot rotate infinitely fast
+Acceleration constraints ---> Motors cannot change their velocity instantaneously
+
+
+4. Configuration Space (C-space)
+q = (01,02)
+Every pair of angles represents one configuration.
+The important idea is that an entire robot configuration can be represented as a single point in configuration space.
+
+5. Linear Interpolation (LERP)
+Imagine that our robot has the following configurations:
+qstart = (0,0)
+qgoal = (90,90)
+to generate intermediate configurations:
+q(s) = qstart + s(q goal - qstart)
+
+even though joint angles change linearly , the end effectoe follows a curve path
+
+A (A-star)* - Searches a graph using a heuristic to guide the search towards the goal.
+
+RRT (Rapidly-exploring Random Tree)	- Randomly samples configurations and grows a tree through feasible regions. 
+
+PRM (Probabilistic Roadmap) - Samples valid configurations, connects them into a graph and searches that graph for a feasible path.					
+
+	
+
+
