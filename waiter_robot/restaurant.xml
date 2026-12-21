@@ -1,0 +1,110 @@
+<mujoco model="restaurant">
+  <!-- The dining room itself: floor, lights and furniture. The robot lives in robot.xml.
+       Layout note: chairs sit on the far sides of each table, so the aisle side stays
+       open and the robot can pull up next to a table to serve it. -->
+
+  <statistic center="0 0 0.6" extent="6"/>
+
+  <!-- The scene owns the solver settings for whatever robot is attached to it. -->
+  <option timestep="0.002" integrator="implicitfast"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.35 0.35 0.35" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="140" elevation="-25"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.45 0.60 0.75" rgb2="0.95 0.95 0.98"
+             width="512" height="3072"/>
+    <texture type="2d" name="floor_tex" builtin="checker" mark="edge"
+             rgb1="0.55 0.40 0.26" rgb2="0.46 0.32 0.20" markrgb="0.35 0.24 0.15"
+             width="300" height="300"/>
+    <material name="floor_mat" texture="floor_tex" texrepeat="6 6" texuniform="true"
+              reflectance="0.08"/>
+    <material name="wall_mat"    rgba="0.92 0.89 0.82 1"/>
+    <material name="table_mat"   rgba="0.55 0.33 0.16 1"/>
+    <material name="leg_mat"     rgba="0.25 0.17 0.10 1"/>
+    <material name="chair_mat"   rgba="0.30 0.35 0.45 1"/>
+    <material name="counter_mat" rgba="0.80 0.80 0.83 1"/>
+    <material name="base_mat"    rgba="0.20 0.22 0.26 1"/>
+    <material name="plant_mat"   rgba="0.15 0.45 0.20 1"/>
+    <material name="pot_mat"     rgba="0.45 0.30 0.22 1"/>
+  </asset>
+
+  <worldbody>
+    <!-- ================= Lighting and floor ================= -->
+    <light name="ceiling" pos="0 0 3" dir="0 0 -1" directional="true"/>
+    <light name="kitchen_lamp" pos="-2.5 0 2.4" dir="0 0 -1" diffuse="0.4 0.4 0.4"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="floor_mat"/>
+
+    <!-- ================= Room walls (8 x 8 m) ================= -->
+    <geom name="wall_north" type="box" material="wall_mat" pos="0 4 0.7"  size="4 0.1 0.7"/>
+    <geom name="wall_south" type="box" material="wall_mat" pos="0 -4 0.7" size="4 0.1 0.7"/>
+    <geom name="wall_east"  type="box" material="wall_mat" pos="4 0 0.7"  size="0.1 4 0.7"/>
+    <geom name="wall_west"  type="box" material="wall_mat" pos="-4 0 0.7" size="0.1 4 0.7"/>
+
+    <!-- ================= Table 1  (-1.6, -2) ================= -->
+    <geom name="table_1"       type="box" material="table_mat" pos="-1.6 -2 0.72"    size="0.45 0.35 0.03"/>
+    <geom name="table_1_leg_a" type="box" material="leg_mat"   pos="-2.0 -2.3 0.355" size="0.03 0.03 0.355"/>
+    <geom name="table_1_leg_b" type="box" material="leg_mat"   pos="-1.2 -2.3 0.355" size="0.03 0.03 0.355"/>
+    <geom name="table_1_leg_c" type="box" material="leg_mat"   pos="-2.0 -1.7 0.355" size="0.03 0.03 0.355"/>
+    <geom name="table_1_leg_d" type="box" material="leg_mat"   pos="-1.2 -1.7 0.355" size="0.03 0.03 0.355"/>
+    <geom name="chair_1a_seat" type="box" material="chair_mat" pos="-2.35 -2 0.44"   size="0.2 0.2 0.02"/>
+    <geom name="chair_1a_back" type="box" material="chair_mat" pos="-2.53 -2 0.62"   size="0.02 0.2 0.18"/>
+    <geom name="chair_1b_seat" type="box" material="chair_mat" pos="-1.6 -2.65 0.44" size="0.2 0.2 0.02"/>
+    <geom name="chair_1b_back" type="box" material="chair_mat" pos="-1.6 -2.83 0.62" size="0.2 0.02 0.18"/>
+
+    <!-- ================= Table 2  (1.6, -2) ================= -->
+    <geom name="table_2"       type="box" material="table_mat" pos="1.6 -2 0.72"     size="0.45 0.35 0.03"/>
+    <geom name="table_2_leg_a" type="box" material="leg_mat"   pos="1.2 -2.3 0.355"  size="0.03 0.03 0.355"/>
+    <geom name="table_2_leg_b" type="box" material="leg_mat"   pos="2.0 -2.3 0.355"  size="0.03 0.03 0.355"/>
+    <geom name="table_2_leg_c" type="box" material="leg_mat"   pos="1.2 -1.7 0.355"  size="0.03 0.03 0.355"/>
+    <geom name="table_2_leg_d" type="box" material="leg_mat"   pos="2.0 -1.7 0.355"  size="0.03 0.03 0.355"/>
+    <geom name="chair_2a_seat" type="box" material="chair_mat" pos="2.35 -2 0.44"    size="0.2 0.2 0.02"/>
+    <geom name="chair_2a_back" type="box" material="chair_mat" pos="2.53 -2 0.62"    size="0.02 0.2 0.18"/>
+    <geom name="chair_2b_seat" type="box" material="chair_mat" pos="1.6 -2.65 0.44"  size="0.2 0.2 0.02"/>
+    <geom name="chair_2b_back" type="box" material="chair_mat" pos="1.6 -2.83 0.62"  size="0.2 0.02 0.18"/>
+
+    <!-- ================= Table 3  (-1.6, 2) ================= -->
+    <geom name="table_3"       type="box" material="table_mat" pos="-1.6 2 0.72"     size="0.45 0.35 0.03"/>
+    <geom name="table_3_leg_a" type="box" material="leg_mat"   pos="-2.0 1.7 0.355"  size="0.03 0.03 0.355"/>
+    <geom name="table_3_leg_b" type="box" material="leg_mat"   pos="-1.2 1.7 0.355"  size="0.03 0.03 0.355"/>
+    <geom name="table_3_leg_c" type="box" material="leg_mat"   pos="-2.0 2.3 0.355"  size="0.03 0.03 0.355"/>
+    <geom name="table_3_leg_d" type="box" material="leg_mat"   pos="-1.2 2.3 0.355"  size="0.03 0.03 0.355"/>
+    <geom name="chair_3a_seat" type="box" material="chair_mat" pos="-2.35 2 0.44"    size="0.2 0.2 0.02"/>
+    <geom name="chair_3a_back" type="box" material="chair_mat" pos="-2.53 2 0.62"    size="0.02 0.2 0.18"/>
+    <geom name="chair_3b_seat" type="box" material="chair_mat" pos="-1.6 2.65 0.44"  size="0.2 0.2 0.02"/>
+    <geom name="chair_3b_back" type="box" material="chair_mat" pos="-1.6 2.83 0.62"  size="0.2 0.02 0.18"/>
+
+    <!-- ================= Table 4  (1.6, 2) ================= -->
+    <geom name="table_4"       type="box" material="table_mat" pos="1.6 2 0.72"      size="0.45 0.35 0.03"/>
+    <geom name="table_4_leg_a" type="box" material="leg_mat"   pos="1.2 1.7 0.355"   size="0.03 0.03 0.355"/>
+    <geom name="table_4_leg_b" type="box" material="leg_mat"   pos="2.0 1.7 0.355"   size="0.03 0.03 0.355"/>
+    <geom name="table_4_leg_c" type="box" material="leg_mat"   pos="1.2 2.3 0.355"   size="0.03 0.03 0.355"/>
+    <geom name="table_4_leg_d" type="box" material="leg_mat"   pos="2.0 2.3 0.355"   size="0.03 0.03 0.355"/>
+    <geom name="chair_4a_seat" type="box" material="chair_mat" pos="2.35 2 0.44"     size="0.2 0.2 0.02"/>
+    <geom name="chair_4a_back" type="box" material="chair_mat" pos="2.53 2 0.62"     size="0.02 0.2 0.18"/>
+    <geom name="chair_4b_seat" type="box" material="chair_mat" pos="1.6 2.65 0.44"   size="0.2 0.2 0.02"/>
+    <geom name="chair_4b_back" type="box" material="chair_mat" pos="1.6 2.83 0.62"   size="0.2 0.02 0.18"/>
+
+    <!-- ================= Kitchen / bar counter (west side) ================= -->
+    <geom name="counter_base"     type="box" material="base_mat"    pos="-3.3 0 0.45"   size="0.4 1.3 0.45"/>
+    <geom name="counter_top"      type="box" material="counter_mat" pos="-3.3 0 0.92"   size="0.45 1.35 0.03"/>
+    <geom name="counter_wing"     type="box" material="base_mat"    pos="-2.6 1.3 0.45" size="0.3 0.3 0.45"/>
+    <geom name="counter_wing_top" type="box" material="counter_mat" pos="-2.6 1.3 0.92" size="0.35 0.35 0.03"/>
+
+    <!-- ================= Potted plants in the corners ================= -->
+    <geom name="pot_1"   type="cylinder" material="pot_mat"   pos="3.6 3.6 0.2"   size="0.18 0.2"/>
+    <geom name="plant_1" type="sphere"   material="plant_mat" pos="3.6 3.6 0.55"  size="0.3"/>
+    <geom name="pot_2"   type="cylinder" material="pot_mat"   pos="3.6 -3.6 0.2"  size="0.18 0.2"/>
+    <geom name="plant_2" type="sphere"   material="plant_mat" pos="3.6 -3.6 0.55" size="0.3"/>
+
+    <!-- ================= Navigation targets (where the robot parks) ================= -->
+    <site name="target_kitchen" type="sphere" pos="-2.4 0 0.02"   size="0.1" rgba="0 1 0 1"/>
+    <site name="target_table_1" type="sphere" pos="-0.8 -2 0.02"  size="0.1" rgba="0 1 0 1"/>
+    <site name="target_table_2" type="sphere" pos="0.8 -2 0.02"   size="0.1" rgba="0 1 0 1"/>
+    <site name="target_table_3" type="sphere" pos="-0.8 2 0.02"   size="0.1" rgba="0 1 0 1"/>
+    <site name="target_table_4" type="sphere" pos="0.8 2 0.02"    size="0.1" rgba="0 1 0 1"/>
+  </worldbody>
+</mujoco>

@@ -173,6 +173,232 @@ RRT (Rapidly-exploring Random Tree)	- Randomly samples configurations and grows 
 
 PRM (Probabilistic Roadmap) - Samples valid configurations, connects them into a graph and searches that graph for a feasible path.					
 
+
+Kinematics: Position, Joint Angles, Geometry, velocity, describes motion
+
+Dynamics - Force, tORQUE , mASS, iNERTIA, eXPLAINS WHAT CAUSES MOTION
+
+
+Newton;s second law :
+F = ma
+
+F - net force
+M - mass
+A - acceleration(m/s^2)
+Rearrange: a = F/m
+
+2. From acceleration to velocity and position
+Knowing the acceleration allows us to predict how the robot will move over time.
+V = v0 + a * t
+X = x0 + (v0 * t) + (0.5 * a * t^2)
+
+Torgue is the rotational effect of a force
+
+Imagine opening a door:
+- Hinge (дверная петля) — the part around which the door rotates.
+- Handle (ручка) — the part where you normally apply force.
+- Pivot (точка вращения) — the point around which an object rotates.
+
+R = r * F sin(0)
+
+Gravitational force(сила тяжести):
+Fg = mg
+
+Gravitational torque
+Rg = r*Fg
+
+Moment of inertia
+Inertia (инерция) is the resistance (сопротивление) of an object to changes in its motion.
+
+Moment of inertia describes how difficult it is to change an object's rotational motion (вращательное движение).
+
+It depends on both mass and mass distribution (распределение массы).
+
+For a point of mass:
+I = mr^2
+
+I = moment of inertia
+M = mass
+R = distance from rotation axis
+
+4. Newton's second law for rotation
+
+Previously, I learned:
+F=ma
+
+
+Now we introduce its rotational equivalent (вращательный аналог), for a fixed axis and constant inertia:
+
+Rent = Ia
+
+Rnet = net torque
+I = moment of inertia
+A - angular acceleration
+
+
+
+
+Translational (поступательное)		Rotational (вращательное)
+
+Position — положение			Angle — угол
+Velocity — скорость			Angular velocity — угловая скорость
+Acceleration — ускорение		Angular acceleration — угловое ускорение
+Mass — масса				Moment of inertia — момент инерции
+Force — сила				Torque — крутящий момент
+F=ma					r = Ia
+a=F/m					a = r/I
+
+
+Previous lesson				Current lesson
+v=v_0+at				W= w0+ a * t
+x=x0+ v0 * t + 0.5*a*t^2  		theta=theta_0+ w0 * t + 0.5 * a 8 t^2
+
+
+
+Imagine that you want a robotic arm to rotate to 90°
+
+Its current position is 30°
+
+How does the robot know how much torque to apply? 
+When should it slow down? What happens if it moves beyond 90°?
+
+A controller calculates the control command (управляющая команда) required to achieve 
+a desired state (желаемое состояние).
+
+
+This creates a steady-state error (установившаяся ошибка): 
+the robot can settle near the target instead of exactly at it.
+
+r(comprensation) = -mgr cos(q)
+M - mass
+G = gravitational acceleration
+R = distance to centre of mass
+Q = current joint
+
+
+Sensor (датчик) — устройство, которое измеряет физические величины робота или окружающей среды.
+
+Joint Encoder — энкодер
+Измеряет угол и угловую скорость сустава.
+
+IMU — инерциальный датчик
+Измеряет ускорение и угловую скорость.
+
+Force/Torque Sensor
+Измеряет силу и крутящий момент.
+
+Touch Sensor — датчик касания
+Определяет физический контакт с объектом.
+
+Camera
+Получает визуальную информацию об окружающей среде.
+
+
+qpos = position
+qvel = velocity
+
+
+Observation vector
+
+
+
+1. Основные функции MuJoCo
+
+
+
+
+Функция						Что делает						Когда использовать
+
+mujoco.MjModel.from_xml_string(xml)		Создаёт модель робота из XML				При создании робота
+
+
+mujoco.MjData(model)				Создаёт объект, хранящий текущее состояние симуляции	После создания модели
+
+
+mujoco.mj_forward(model, data)			Пересчитывает физвеличины,коорд				При инициализации или 
+						инаты,ускорения и показания датчиков без		ручном изменении 						продвижения времени					состояния				
+								
 	
+mujoco.mj_step(model, data)			Выполняет один шаг физической симуляции, 		Внутри цикла симуляции
+						обновляя состояние и время	
+
+viewer.sync()					Синхронизирует графическое окно с симуляцией 		После шага симуляции
+						и обрабатывает изменения из интерфейса	
+
+
+viewer.is_running()				Проверяет, открыто ли окно симуляции			В условии while
+
+
+mujoco.viewer.launch_passive(model, data)	Открывает окно визуализации, оставляя 			При самостоятельном 
+						управление симуляцией твоему Python-коду		управлении роботом	
+
+mujoco.mj_resetData(model, data)		Сбрасывает состояние симуляции к начальному		При начале нового 
+ 													или RL episode
+
+
+time.sleep(model.opt.timestep)			Приостанавливает выполнение Python на 			Чтобы симуляция
+						указанное время	 не шла слишком быстро			визуально не шла
+													слишком быстро
+
+
+MUJOCO — CHEAT SHEET
+
+FUNCTIONS
+
+MjModel.from_xml_string(xml) — создание модели
+
+MjData(model) — создание состояния симуляции
+
+mj_forward(model, data) — пересчёт физики без продвижения времени
+
+mj_step(model, data) — один шаг симуляции
+
+mj_resetData(model, data) — сброс симуляции
+
+viewer.sync() — синхронизация визуализации
+
+viewer.is_running() — проверка открытого окна
+launch_passive(model, data) — запуск визуализации
+
+DATA
+
+data.qpos — положения суставов
+data.qvel — скорости суставов
+data.qacc — ускорения
+data.ctrl — управляющие команды
+data.qfrc_bias — гравитационные, кориолисовы и центробежные составляющие
+data.sensordata — показания датчиков
+data.time — время симуляции
+data.xpos — глобальные координаты тел
+data.xquat — ориентации тел
+data.ncon — количество контактов
+data.contact — информация о контактах
+
+MODEL
+
+model.nq — количество координат положения
+model.nv — количество координат скорости
+model.nu — количество управляющих входов
+model.njnt — количество суставов
+model.nbody — количество тел
+model.ngeom — количество геометрических объектов
+model.nsensor — количество датчиков
+model.nsensordata — количество скалярных показаний
+model.opt.timestep — шаг времени
+model.opt.gravity — вектор гравитации
+
+SIMULATION LOOP
+
+1. Read observations
+2. Calculate action
+3. Set data.ctrl
+4. mj_step(model, data)
+5. viewer.sync()
+6. time.sleep(model.opt.timestep)
+
+
+
+
+
 
 
