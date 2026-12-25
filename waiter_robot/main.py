@@ -87,10 +87,6 @@ def main():
 
         # One pass = one 2 ms tick of control. A whole trip is a few thousand of them.
         while viewer.is_running():
-
-            # 0a. Drain the keyboard inbox every tick, so 'quit' works mid-drive.
-            # Appending (not assigning to target_position) is what keeps a typed
-            # order from wiping out the stop the robot is already driving to.
             try:
                 order = orders.get_nowait()
             except queue.Empty:
@@ -102,7 +98,7 @@ def main():
 
             # 0b. when robot is free - just take next order from pending
             if target_position is None and pending:
-                destination = pending.popleft()
+                destination = pending.pop()
                 try:
                     target_position = get_destination(data, destination)
                 except ValueError:
@@ -111,7 +107,6 @@ def main():
                     print(f"On my way to {destination}.")
 
             # Nothing to do: keep the sim alive so the window stays usable,
-            # but hold the wheels at zero.
             if target_position is None:
                 set_wheel_velocities(model, data, 0.0, 0.0)
                 mujoco.mj_step(model, data)

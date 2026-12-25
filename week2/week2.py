@@ -26,7 +26,7 @@ def benchmark(func, *args):
     T_end = time.perf_counter()
     return T_end - T_start
 
-def speedup(T_seq, T_vec):
+def speedup(T_seq, T_vec):  # speedup is the ratio of the sequential time to the vectorized time
     return T_seq / T_vec
 
 # 3 robots
